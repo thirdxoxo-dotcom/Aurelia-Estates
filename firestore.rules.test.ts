@@ -1,0 +1,97 @@
+/**
+ * Firestore Security Rules Verification Spec (Dirty Dozen Adversarial Suite)
+ * Documents expected PERMISSION_DENIED outcomes for every adversarial vector.
+ */
+export const dirtyDozenCases = [
+  {
+    name: '1. Self-Admin Escalation on User Registration',
+    path: '/users/attacker_uid',
+    operation: 'create',
+    auth: { uid: 'attacker_uid', email: 'attacker@example.com', email_verified: true },
+    payload: { role: 'admin' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '2. Role Mutation Shadow Update by Client',
+    path: '/users/client_uid',
+    operation: 'update',
+    auth: { uid: 'client_uid', email: 'client@example.com', email_verified: true },
+    payload: { role: 'agent' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '3. Ghost Field Injection on Property Create',
+    path: '/properties/prop_1',
+    operation: 'create',
+    auth: { uid: 'agent_uid', email: 'agent@example.com', email_verified: true },
+    payload: { isFeaturedOverride: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '4. Unverified Email Spoofing Admin Bypass',
+    path: '/newsletterSubscribers',
+    operation: 'list',
+    auth: { uid: 'spoof_uid', email: 'thirdxoxo@gmail.com', email_verified: false },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '5. PII Blanket Read Across Users',
+    path: '/users/victim_uid',
+    operation: 'get',
+    auth: { uid: 'other_uid', email: 'other@example.com', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '6. Unauthorized Newsletter Scraping',
+    path: '/newsletterSubscribers',
+    operation: 'list',
+    auth: { uid: 'client_uid', email: 'client@example.com', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '7. Unscoped Inquiry List Query',
+    path: '/inquiries',
+    operation: 'list',
+    auth: { uid: 'client_uid', email: 'client@example.com', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '8. Spoofed Client ID on Inquiry Create',
+    path: '/inquiries/inq_1',
+    operation: 'create',
+    auth: { uid: 'attacker_uid', email: 'attacker@example.com', email_verified: true },
+    payload: { clientId: 'victim_uid' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '9. Closed Inquiry Terminal State Tampering',
+    path: '/inquiries/closed_inq',
+    operation: 'update',
+    auth: { uid: 'agent_uid', email: 'agent@example.com', email_verified: true },
+    payload: { status: 'scheduled' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '10. Forged Client Timestamp on Property',
+    path: '/properties/prop_2',
+    operation: 'create',
+    auth: { uid: 'agent_uid', email: 'agent@example.com', email_verified: true },
+    payload: { createdAt: '2020-01-01T00:00:00Z' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '11. Chat Impersonation Outside Conversation',
+    path: '/conversations/conv_1/messages/msg_1',
+    operation: 'create',
+    auth: { uid: 'intruder_uid', email: 'intruder@example.com', email_verified: true },
+    payload: { senderId: 'intruder_uid', text: 'Injected' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '12. Resource Poisoning with Oversized ID',
+    path: '/properties/' + 'a'.repeat(200),
+    operation: 'create',
+    auth: { uid: 'agent_uid', email: 'agent@example.com', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+];

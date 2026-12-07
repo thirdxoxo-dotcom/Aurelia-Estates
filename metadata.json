@@ -1,0 +1,6 @@
+{
+  "name": "Aurelia Estates",
+  "description": "Global architectural real estate platform featuring interactive Google Maps property discovery, immersive virtual tours, real-time client-agent messaging, push notifications, and role-based analytics dashboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
